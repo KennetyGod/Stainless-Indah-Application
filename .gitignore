@@ -29,3 +29,10 @@ dist-ssr
 .env.development.local
 .env.test.local
 .env.production.local
+
+# Android build outputs
+*.apk
+android/build/
+android/app/build/
+android/.gradle/
+android/local.properties

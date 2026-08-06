@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Stainless Indah</string>
+    <string name="title_activity_main">Stainless Indah</string>
+    <string name="package_name">com.stainlessindah.app</string>
+    <string name="custom_url_scheme">com.stainlessindah.app</string>
+</resources>

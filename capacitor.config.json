@@ -1,0 +1,8 @@
+{
+  "appId": "com.stainlessindah.app",
+  "appName": "Stainless Indah",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}
