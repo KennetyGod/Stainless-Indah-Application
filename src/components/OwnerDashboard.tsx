@@ -24,7 +24,9 @@ import {
   User, 
   Calendar, 
   ChevronRight,
-  TrendingUp
+  TrendingUp,
+  ExternalLink,
+  Download
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
 
@@ -345,14 +347,26 @@ export const OwnerDashboard: React.FC = () => {
               <ArrowUpDown className="w-3.5 h-3.5 absolute right-3 top-3 text-gray-400 pointer-events-none" />
             </div>
 
-            {/* Export Spreadsheet Button */}
-            <button
-              onClick={handleExportExcel}
-              className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-xs font-bold transition-all active:scale-95 shadow-sm shrink-0"
-              title="Export ke Format Spreadsheet (.xlsx)"
+            {/* Google Spreadsheet Live Link & Download Buttons */}
+            <a
+              href="https://docs.google.com/spreadsheets/d/1acR_tmcfavUpRJt1j2IvI9VUReQn5mkdT-sAoCbr9rM/edit?usp=sharing"
+              target="_blank"
+              rel="noreferrer"
+              className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-black text-xs font-bold transition-all active:scale-95 shadow-glow shrink-0"
+              title="Buka Google Spreadsheet Live (Cloud Sync)"
             >
               <FileSpreadsheet className="w-4 h-4" />
-              <span>Export Spreadsheet</span>
+              <span>Google Spreadsheet Live</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+
+            <button
+              onClick={handleExportExcel}
+              className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-dark-card hover:bg-dark-hover border border-dark-border text-emerald-400 text-xs font-semibold transition-all active:scale-95 shrink-0"
+              title="Download File Spreadsheet Offline (.xlsx)"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Download .xlsx</span>
             </button>
           </div>
         </div>
