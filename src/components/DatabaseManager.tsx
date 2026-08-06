@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useProject } from '../context/ProjectContext';
 import { 
   Database, 
@@ -11,14 +11,42 @@ import {
   Layers, 
   Download, 
   Upload, 
-  ShieldCheck 
+  ShieldCheck,
+  X,
+  AlertCircle,
+  KeyRound,
+  ArrowRight
 } from 'lucide-react';
 import * as XLSX from 'xlsx';
 
 export const DatabaseManager: React.FC = () => {
   const { projects, history, stats, resetToDefaultData, showToast } = useProject();
 
+  // 2-Step Verification Modal State for Reset Data
+  const [isResetModalOpen, setIsResetModalOpen] = useState(false);
+  const [resetStep, setResetStep] = useState<1 | 2>(1);
+  const [confirmText, setConfirmText] = useState('');
+  const [resetError, setResetError] = useState(false);
+
   const activeProjectsCount = stats.total - stats.completed;
+
+  const handleOpenResetModal = () => {
+    setResetStep(1);
+    setConfirmText('');
+    setResetError(false);
+    setIsResetModalOpen(true);
+  };
+
+  const handleExecuteReset = (e: React.FormEvent) => {
+    e.preventDefault();
+    const normalized = confirmText.trim().toUpperCase();
+    if (normalized === 'RESET' || confirmText === '000000') {
+      resetToDefaultData();
+      setIsResetModalOpen(false);
+    } else {
+      setResetError(true);
+    }
+  };
 
   // Export full raw backup JSON
   const handleDownloadBackup = () => {
@@ -73,12 +101,12 @@ export const DatabaseManager: React.FC = () => {
 
         <div className="flex items-center gap-2">
           <button
-            onClick={resetToDefaultData}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-dark-card hover:bg-dark-hover border border-dark-border text-xs text-gray-300 transition-colors"
-            title="Reset ke Sampel Data Awal"
+            onClick={handleOpenResetModal}
+            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-xs text-red-400 font-semibold transition-all active:scale-95"
+            title="Reset Seluruh Data Proyek (Verifikasi 2 Langkah)"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-amber-400" />
-            <span>Reset Sampel</span>
+            <RefreshCw className="w-3.5 h-3.5 text-red-400" />
+            <span>Reset Data</span>
           </button>
 
           <button
@@ -175,6 +203,135 @@ export const DatabaseManager: React.FC = () => {
           </table>
         </div>
       </div>
+
+      {/* 2-STEP VERIFICATION MODAL FOR RESET DATA */}
+      {isResetModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
+          <div className="bg-dark-card border border-dark-border w-full max-w-md rounded-2xl p-6 shadow-2xl relative">
+            <button
+              onClick={() => setIsResetModalOpen(false)}
+              className="absolute top-4 right-4 text-gray-400 hover:text-white p-1 rounded-lg hover:bg-dark-hover"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            {/* STEP INDICATOR */}
+            <div className="flex items-center gap-2 mb-6">
+              <div
+                className={`flex-1 h-1.5 rounded-full transition-all ${
+                  resetStep >= 1 ? 'bg-red-500' : 'bg-dark-border'
+                }`}
+              />
+              <div
+                className={`flex-1 h-1.5 rounded-full transition-all ${
+                  resetStep === 2 ? 'bg-red-500' : 'bg-dark-border'
+                }`}
+              />
+            </div>
+
+            {/* STEP 1: WARNING & INITIAL CONFIRMATION */}
+            {resetStep === 1 && (
+              <div className="space-y-4 text-center">
+                <div className="w-14 h-14 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-400 flex items-center justify-center mx-auto">
+                  <AlertTriangle className="w-7 h-7" />
+                </div>
+                <div>
+                  <h3 className="font-heading font-extrabold text-lg text-white">
+                    Reset Data Proyek? (Langkah 1/2)
+                  </h3>
+                  <p className="text-xs text-gray-400 mt-1.5 leading-relaxed">
+                    Tindakan ini akan <strong className="text-red-400">mengosongkan seluruh proyek dan riwayat laporan</strong> dari database.
+                  </p>
+                </div>
+                <div className="p-3 bg-red-500/10 border border-red-500/20 rounded-xl text-left text-xs text-red-300 space-y-1">
+                  <p className="font-semibold flex items-center gap-1.5">
+                    <AlertCircle className="w-4 h-4 shrink-0 text-red-400" /> Peringatan Penting:
+                  </p>
+                  <p className="text-[11px] text-red-300/90 pl-5">
+                    Pastikan Anda telah mendownload backup Excel/JSON jika data masih dibutuhkan.
+                  </p>
+                </div>
+
+                <div className="flex gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsResetModalOpen(false)}
+                    className="flex-1 py-2.5 rounded-xl border border-dark-border text-gray-300 hover:bg-dark-hover font-semibold text-xs transition-colors"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setResetStep(2)}
+                    className="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 text-white font-bold text-xs shadow-glow transition-all active:scale-95 flex items-center justify-center gap-1"
+                  >
+                    <span>Lanjutkan (1/2)</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* STEP 2: SECURITY VERIFICATION INPUT */}
+            {resetStep === 2 && (
+              <form onSubmit={handleExecuteReset} className="space-y-4 text-center">
+                <div className="w-14 h-14 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-400 flex items-center justify-center mx-auto">
+                  <KeyRound className="w-7 h-7" />
+                </div>
+                <div>
+                  <h3 className="font-heading font-extrabold text-lg text-white">
+                    Verifikasi Keamanan Final (Langkah 2/2)
+                  </h3>
+                  <p className="text-xs text-gray-400 mt-1.5 leading-relaxed">
+                    Ketik <code className="bg-dark-hover px-1.5 py-0.5 rounded text-red-400 font-mono font-bold">RESET</code> atau PIN <code className="bg-dark-hover px-1.5 py-0.5 rounded text-emerald-400 font-mono font-bold">000000</code> di bawah untuk konfirmasi:
+                  </p>
+                </div>
+
+                <div>
+                  <input
+                    type="text"
+                    value={confirmText}
+                    onChange={(e) => {
+                      setConfirmText(e.target.value);
+                      setResetError(false);
+                    }}
+                    placeholder="Ketik RESET atau 000000"
+                    autoFocus
+                    className={`w-full text-center text-lg font-mono tracking-widest bg-dark-bg border ${
+                      resetError ? 'border-red-500 text-red-400' : 'border-dark-border focus:border-red-500'
+                    } rounded-xl px-4 py-3 text-white outline-none transition-colors`}
+                  />
+                  {resetError && (
+                    <p className="text-red-400 text-xs mt-2 flex items-center justify-center gap-1">
+                      <AlertCircle className="w-3.5 h-3.5" /> Konfirmasi tidak cocok. Ketik RESET atau 000000.
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setResetStep(1)}
+                    className="flex-1 py-2.5 rounded-xl border border-dark-border text-gray-300 hover:bg-dark-hover font-semibold text-xs transition-colors"
+                  >
+                    Kembali
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={
+                      confirmText.trim().toUpperCase() !== 'RESET' && confirmText !== '000000'
+                    }
+                    className="flex-1 py-2.5 rounded-xl bg-red-500 hover:bg-red-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs shadow-glow transition-all active:scale-95 flex items-center justify-center gap-1.5"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>Konfirmasi Reset Data</span>
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
