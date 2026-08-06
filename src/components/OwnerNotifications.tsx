@@ -2,6 +2,11 @@ import React, { useState } from 'react';
 import { useProject } from '../context/ProjectContext';
 import { createWhatsAppReminderUrl } from '../types/project';
 import { 
+  scheduleHourlyProjectReminder, 
+  sendInstantNotification, 
+  requestNotificationPermission 
+} from '../utils/notifications';
+import { 
   Bell, 
   AlertTriangle, 
   Clock, 
@@ -12,11 +17,14 @@ import {
   Calendar, 
   User, 
   ChevronRight,
-  Sparkles
+  Sparkles,
+  Smartphone,
+  CheckCircle2
 } from 'lucide-react';
 
 export const OwnerNotifications: React.FC = () => {
-  const { projects, history, showToast } = useProject();
+  const { projects, history, stats, showToast } = useProject();
+  const [isHourlyScheduled, setIsHourlyScheduled] = useState(false);
   const [notificationPermission, setNotificationPermission] = useState<NotificationPermission>(
     typeof Notification !== 'undefined' ? Notification.permission : 'default'
   );
@@ -42,28 +50,43 @@ export const OwnerNotifications: React.FC = () => {
   // SECTION 3: CATATAN TERBARU TIM (Sorted by newest history / last report)
   const latestWorkerNotes = history.slice(0, 10);
 
+  // Activate Hourly Notification Schedule
+  const handleScheduleHourlyNotification = async () => {
+    const activeCount = stats.total - stats.completed;
+    const overdueCount = stats.overdue;
+
+    const success = await scheduleHourlyProjectReminder(activeCount, overdueCount);
+    if (success) {
+      setIsHourlyScheduled(true);
+      showToast('Notifikasi Pengingat Per Jam Aktif! Aplikasi akan mengingatkan Anda setiap 1 jam.', 'success');
+    } else {
+      showToast('Gagal mengaktifkan notifikasi. Mohon berikan izin notifikasi di HP Android Anda.', 'error');
+    }
+  };
+
+  // Test Instant Notification
+  const handleTestInstantNotification = async () => {
+    const success = await sendInstantNotification(
+      '🔔 Test Notifikasi Stainless Indah',
+      'Sistem notifikasi pengingat per jam berfungsi dengan baik di perangkat Android Anda!'
+    );
+    if (success) {
+      showToast('Test notifikasi berhasil dikirim!', 'success');
+    } else {
+      showToast('Izin notifikasi belum diizinkan.', 'error');
+    }
+  };
+
   // Request Notification Permission
   const handleEnableNotification = async () => {
-    if (typeof Notification === 'undefined') {
-      showToast('Browser Anda tidak mendukung push notification', 'warning');
-      return;
-    }
-
-    try {
-      const permission = await Notification.requestPermission();
-      setNotificationPermission(permission);
-
-      if (permission === 'granted') {
-        showToast('Notifikasi Browser Aktif! Anda akan menerima alarm realtime.', 'success');
-        new Notification('STAINLESS INDAH Monitoring', {
-          body: 'Notifikasi otomatis aktif untuk memantau progress proyek & deadline.',
-          icon: '/logo.png'
-        });
-      } else if (permission === 'denied') {
-        showToast('Izin notifikasi ditolak di browser.', 'error');
-      }
-    } catch (e) {
-      showToast('Gagal mengaktifkan notifikasi', 'error');
+    const granted = await requestNotificationPermission();
+    if (granted) {
+      setNotificationPermission('granted');
+      showToast('Izin notifikasi berhasil diaktifkan!', 'success');
+      handleScheduleHourlyNotification();
+    } else {
+      setNotificationPermission('denied');
+      showToast('Izin notifikasi ditolak.', 'error');
     }
   };
 
@@ -103,6 +126,50 @@ export const OwnerNotifications: React.FC = () => {
             </>
           )}
         </button>
+      </div>
+
+      {/* HOURLY ANDROID NOTIFICATION CARD */}
+      <div className="bg-gradient-to-r from-blue-950/40 via-dark-card to-purple-950/30 border border-blue-500/30 rounded-2xl p-5 shadow-card space-y-4">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-2xl bg-blue-500/10 border border-blue-500/30 text-blue-400 flex items-center justify-center shrink-0">
+              <Smartphone className="w-6 h-6" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h3 className="font-heading font-extrabold text-base text-white">Notifikasi Pengingat Proyek Per Jam (Android)</h3>
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30">
+                  Otomatis APK
+                </span>
+              </div>
+              <p className="text-xs text-gray-400 mt-1">
+                Mengirimkan notifikasi pengingat otomatis ke perangkat HP Android Anda setiap 1 jam untuk memantau proyek aktif & overdue.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <button
+              onClick={handleScheduleHourlyNotification}
+              className={`flex-1 sm:flex-initial flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-sm ${
+                isHourlyScheduled || notificationPermission === 'granted'
+                  ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
+                  : 'bg-blue-500 hover:bg-blue-600 text-white shadow-glowBlue active:scale-95'
+              }`}
+            >
+              <CheckCircle2 className="w-4 h-4" />
+              <span>{isHourlyScheduled || notificationPermission === 'granted' ? 'Pengingat Per Jam Aktif' : 'Aktifkan Pengingat Per Jam'}</span>
+            </button>
+
+            <button
+              onClick={handleTestInstantNotification}
+              className="px-3.5 py-2.5 rounded-xl bg-dark-bg hover:bg-dark-hover border border-dark-border text-xs text-gray-300 font-semibold transition-colors shrink-0"
+              title="Kirim Notifikasi Uji Coba Ke HP Android"
+            >
+              <span>Uji Coba Notifikasi</span>
+            </button>
+          </div>
+        </div>
       </div>
 
       {/* SECTION 1: PROJECT OVERDUE */}
