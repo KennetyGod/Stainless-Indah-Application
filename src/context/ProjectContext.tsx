@@ -21,125 +21,10 @@ import {
 } from 'firebase/firestore';
 import { db } from '../config/firebase';
 
-// Initial Seed Data for CV Stainless Indah Heavy Metal & Glass projects
-const INITIAL_PROJECTS: Project[] = [
-  {
-    id: 'proj-1',
-    namaProject: 'Pagar Canopy Stainless Steel & Kaca Tempered',
-    namaKlien: 'Bpk. Hendra Wijaya',
-    nomorWhatsapp: '081234567890',
-    penanggungJawab: 'Bpk. Joko (Kepala Bengkel)',
-    nomorWaPJ: '081234567890',
-    lokasi: 'Perum Villa Citra Blok A2 No 15, Surabaya',
-    deadline: '2026-08-05', // Overdue for demo
-    skala: 'Besar',
-    catatan: 'Material SS 304 Hollo 40x80 Tebal 1.5mm + Kaca Tempered 10mm Clear',
-    progress: 60,
-    tahapan: 'Pengelasan',
-    status: 'Overdue',
-    createdAt: '2026-07-20 09:00',
-    updatedAt: '2026-08-04 14:30',
-    lastReport: '2026-08-04 14:30',
-    workerNote: 'Pengelasan rangka utama canopy 80% selesai. Menunggu pengiriman kaca.',
-    ownerNote: 'Harap selesaikan pengelasan sebelum akhir minggu.'
-  },
-  {
-    id: 'proj-2',
-    namaProject: 'Railing Tangga Spiral Stainless Glossy',
-    namaKlien: 'Ibu Ratna Megawati',
-    nomorWhatsapp: '081987654321',
-    penanggungJawab: 'Sdr. Andi (Mandor Site)',
-    nomorWaPJ: '081987654321',
-    lokasi: 'Ruko Darmo Park II No 18, Surabaya',
-    deadline: '2026-08-12',
-    skala: 'Sedang',
-    catatan: 'Pipa SS 304 Dia 2 inch Rangka & Jarum 1/2 inch',
-    progress: 80,
-    tahapan: 'Finishing',
-    status: 'Belum Selesai',
-    createdAt: '2026-07-25 11:15',
-    updatedAt: '2026-08-06 08:00',
-    lastReport: '2026-08-06 08:00',
-    workerNote: 'Proses pemolesan (polishing) kain gloss mengkilap mencapai 80%.',
-    ownerNote: 'Pastikan sambungan las tidak ada cacat.'
-  },
-  {
-    id: 'proj-3',
-    namaProject: 'Pintu Lipat Harmonika Stainless Steel Industrial',
-    namaKlien: 'PT Indo Metal Perkasa',
-    nomorWhatsapp: '082133445566',
-    penanggungJawab: 'Bpk. Agus (Leader Fabrikasi)',
-    nomorWaPJ: '082133445566',
-    lokasi: 'Kawasan Industri Rungkut Industri III No 45',
-    deadline: '2026-08-20',
-    skala: 'Besar',
-    catatan: 'Frame Plat SS 304 Tebal 2mm High Quality Rollers',
-    progress: 35,
-    tahapan: 'Potong Material',
-    status: 'Dalam Fabrikasi',
-    createdAt: '2026-08-01 10:00',
-    updatedAt: '2026-08-05 16:20',
-    lastReport: '2026-08-05 16:20',
-    workerNote: 'Pemotongan plat dan perakitan engsel sedang berjalan.',
-    ownerNote: 'Perhatikan kepresisian toleransi pemotongan.'
-  },
-  {
-    id: 'proj-4',
-    namaProject: 'Kitchen Set Full Stainless Steel 304 Restoran',
-    namaKlien: 'Chef Handoko (Resto SeaFood 88)',
-    nomorWhatsapp: '085711223344',
-    penanggungJawab: 'Bpk. Rudi (QC & Site)',
-    nomorWaPJ: '085711223344',
-    lokasi: 'Jl. Raya Manyar No 88, Surabaya',
-    deadline: '2026-08-04',
-    skala: 'Besar',
-    catatan: 'Meja Sumpah, Exhaust Hood, Sink Double Bowl SS 304 Hairline',
-    progress: 100,
-    tahapan: 'Selesai',
-    status: 'Selesai',
-    createdAt: '2026-07-10 08:30',
-    updatedAt: '2026-08-04 17:00',
-    lastReport: '2026-08-04 17:00',
-    workerNote: 'Pemasangan di lokasi site selesai & di-QC oleh owner resto.',
-    ownerNote: 'Proyek diserahterimakan dengan sukses.'
-  }
-];
+// Initial Seed Data for CV Stainless Indah Heavy Metal & Glass projects (Starts empty by default)
+const INITIAL_PROJECTS: Project[] = [];
 
-const INITIAL_HISTORY: ProjectHistory[] = [
-  {
-    id: 'hist-1',
-    projectId: 'proj-1',
-    namaProject: 'Pagar Canopy Stainless Steel & Kaca Tempered',
-    tanggal: '2026-08-04 14:30',
-    progressLama: 40,
-    progressBaru: 60,
-    tahapan: 'Pengelasan',
-    catatan: 'Pengelasan rangka utama canopy 80% selesai. Menunggu pengiriman kaca.',
-    pengirim: 'Tim Bengkel Bpk. Joko'
-  },
-  {
-    id: 'hist-2',
-    projectId: 'proj-2',
-    namaProject: 'Railing Tangga Spiral Stainless Glossy',
-    tanggal: '2026-08-06 08:00',
-    progressLama: 50,
-    progressBaru: 80,
-    tahapan: 'Finishing',
-    catatan: 'Proses pemolesan (polishing) kain gloss mengkilap mencapai 80%.',
-    pengirim: 'Tim Bengkel Sdr. Andi'
-  },
-  {
-    id: 'hist-3',
-    projectId: 'proj-4',
-    namaProject: 'Kitchen Set Full Stainless Steel 304 Restoran',
-    tanggal: '2026-08-04 17:00',
-    progressLama: 90,
-    progressBaru: 100,
-    tahapan: 'Selesai',
-    catatan: 'Pemasangan di lokasi site selesai & di-QC oleh owner resto.',
-    pengirim: 'Tim Pemasangan Site Bpk. Agus'
-  }
-];
+const INITIAL_HISTORY: ProjectHistory[] = [];
 
 export interface ToastMessage {
   id: string;
@@ -223,18 +108,17 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
     if (local) {
       try {
         const parsed = JSON.parse(local);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          // Merge initial seed projects with local storage items so no data is ever lost
-          const map = new Map<string, Project>();
-          INITIAL_PROJECTS.forEach((p) => map.set(p.id, p));
-          parsed.forEach((p) => map.set(p.id, p));
-          return Array.from(map.values());
+        if (Array.isArray(parsed)) {
+          // Filter out legacy demo template items
+          return parsed.filter(
+            (p: Project) => !['proj-1', 'proj-2', 'proj-3', 'proj-4'].includes(p.id)
+          );
         }
       } catch (e) {
         // fallback
       }
     }
-    return INITIAL_PROJECTS;
+    return [];
   });
 
   const [history, setHistory] = useState<ProjectHistory[]>(() => {
@@ -242,17 +126,18 @@ export const ProjectProvider: React.FC<{ children: React.ReactNode }> = ({ child
     if (local) {
       try {
         const parsed = JSON.parse(local);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          const map = new Map<string, ProjectHistory>();
-          INITIAL_HISTORY.forEach((h) => map.set(h.id, h));
-          parsed.forEach((h) => map.set(h.id, h));
-          return Array.from(map.values());
+        if (Array.isArray(parsed)) {
+          return parsed.filter(
+            (h: ProjectHistory) =>
+              !['hist-1', 'hist-2', 'hist-3'].includes(h.id) &&
+              !['proj-1', 'proj-2', 'proj-3', 'proj-4'].includes(h.projectId)
+          );
         }
       } catch (e) {
         // fallback
       }
     }
-    return INITIAL_HISTORY;
+    return [];
   });
 
   // Save to local storage whenever projects or history changes

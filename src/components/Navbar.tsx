@@ -5,7 +5,8 @@ import { LayoutDashboard, Bell, HardHat, Database } from 'lucide-react';
 export const Navbar: React.FC = () => {
   const { viewMode, setViewMode, stats } = useProject();
 
-  if (viewMode === 'select') return null;
+  // Hide navbar in select mode and worker mode (workers only access Update Lapangan)
+  if (viewMode === 'select' || viewMode === 'worker') return null;
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-40 glass-header border-t border-dark-border px-4 py-2">
@@ -43,7 +44,7 @@ export const Navbar: React.FC = () => {
         <button
           onClick={() => setViewMode('worker')}
           className={`flex flex-col items-center gap-1 px-3 py-1.5 rounded-xl transition-all ${
-            viewMode === 'worker'
+            (viewMode as string) === 'worker'
               ? 'text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/20'
               : 'text-gray-400 hover:text-white'
           }`}

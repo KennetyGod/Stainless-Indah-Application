@@ -394,12 +394,21 @@ export const OwnerDashboard: React.FC = () => {
         </div>
 
         {filteredProjects.length === 0 ? (
-          <div className="glass-panel rounded-2xl p-12 text-center border border-dark-border">
-            <Search className="w-12 h-12 text-gray-600 mx-auto mb-3 opacity-40" />
-            <h4 className="font-heading font-bold text-base text-white">Tidak Ada Project Ditemukan</h4>
-            <p className="text-xs text-gray-400 mt-1 max-w-sm mx-auto">
-              Coba sesuaikan kata kunci pencarian atau ganti filter status proyek di atas.
-            </p>
+          <div className="glass-panel rounded-2xl p-12 text-center border border-dark-border space-y-4">
+            <Search className="w-12 h-12 text-gray-600 mx-auto opacity-40" />
+            <div>
+              <h4 className="font-heading font-bold text-base text-white">Belum Ada Project Pekerjaan</h4>
+              <p className="text-xs text-gray-400 mt-1 max-w-sm mx-auto">
+                Daftar proyek masih kosong. Klik tombol di bawah untuk menambah project baru.
+              </p>
+            </div>
+            <button
+              onClick={() => setIsAddModalOpen(true)}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-black font-bold text-xs shadow-glow transition-all active:scale-95 mx-auto"
+            >
+              <PlusCircle className="w-4 h-4" />
+              <span>+ Tambah Project Baru</span>
+            </button>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

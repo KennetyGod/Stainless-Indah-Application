@@ -24,8 +24,12 @@ const MainContent: React.FC = () => {
       {viewMode === 'database' && <DatabaseManager />}
 
       {/* Global Modals */}
-      <AddProjectModal />
-      <ProjectHistoryModal />
+      {viewMode !== 'worker' && (
+        <>
+          <AddProjectModal />
+          <ProjectHistoryModal />
+        </>
+      )}
       <ConfirmModal />
       <Toast />
     </main>

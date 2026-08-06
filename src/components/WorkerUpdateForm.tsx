@@ -4,7 +4,7 @@ import { ProjectStage } from '../types/project';
 import { HardHat, Send, AlertCircle, CheckCircle2, Sliders, Layers, FileText, User } from 'lucide-react';
 
 export const WorkerUpdateForm: React.FC = () => {
-  const { projects, updateWorkerProgress, showToast, setViewMode } = useProject();
+  const { projects, updateWorkerProgress, showToast } = useProject();
 
   // Filter only uncompleted projects for worker selection
   const uncompletedProjects = projects.filter((p) => p.status !== 'Selesai');
@@ -108,12 +108,10 @@ export const WorkerUpdateForm: React.FC = () => {
           </div>
         </div>
 
-        <button
-          onClick={() => setViewMode('owner')}
-          className="px-3.5 py-2 rounded-xl bg-dark-card hover:bg-dark-hover border border-dark-border text-xs text-gray-300 font-semibold"
-        >
-          Lihat Dashboard
-        </button>
+        <div className="px-3 py-1.5 rounded-xl bg-blue-500/10 border border-blue-500/30 text-blue-400 text-xs font-semibold flex items-center gap-1.5 shrink-0">
+          <HardHat className="w-4 h-4" />
+          <span>Akses Terbatas: Tim Lapangan</span>
+        </div>
       </div>
 
       {/* Main Form Card */}
