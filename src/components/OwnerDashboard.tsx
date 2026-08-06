@@ -17,18 +17,13 @@ import {
   Send, 
   History, 
   Trash2, 
-  FileSpreadsheet, 
-  FileText, 
   ArrowUpDown, 
   MapPin, 
   User, 
   Calendar, 
   ChevronRight,
-  TrendingUp,
-  ExternalLink,
-  Download
+  TrendingUp
 } from 'lucide-react';
-import * as XLSX from 'xlsx';
 
 export const OwnerDashboard: React.FC = () => {
   const {
@@ -93,40 +88,6 @@ export const OwnerDashboard: React.FC = () => {
 
     return result;
   }, [projects, searchQuery, selectedFilter, sortBy]);
-
-  // Export to Excel Function
-  const handleExportExcel = () => {
-    try {
-      const dataToExport = filteredProjects.map((p, idx) => ({
-        'No': idx + 1,
-        'Nama Project': p.namaProject,
-        'Nama Klien': p.namaKlien,
-        'Nomor WhatsApp': p.nomorWhatsapp,
-        'Lokasi': p.lokasi,
-        'Progress (%)': p.progress,
-        'Tahapan': p.tahapan,
-        'Status': p.status,
-        'Deadline': p.deadline,
-        'Skala': p.skala,
-        'Catatan': p.catatan || '-',
-        'Laporan Terakhir': p.lastReport
-      }));
-
-      const worksheet = XLSX.utils.json_to_sheet(dataToExport);
-      const workbook = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(workbook, worksheet, 'Daftar Proyek');
-
-      XLSX.writeFile(workbook, `STAINLESS_INDAH_PROYEK_${new Date().toISOString().substring(0, 10)}.xlsx`);
-      showToast('Export Excel berhasil di-download!', 'success');
-    } catch (e) {
-      showToast('Gagal melakukan export Excel', 'error');
-    }
-  };
-
-  // Export PDF / Print Function
-  const handleExportPDF = () => {
-    window.print();
-  };
 
   // Helper for Status Badge styling
   const getStatusBadge = (status: Project['status']) => {
@@ -344,21 +305,7 @@ export const OwnerDashboard: React.FC = () => {
                 <option value="progress">Urutkan: Progress Tertinggi</option>
                 <option value="klien">Urutkan: Nama Klien</option>
               </select>
-              <ArrowUpDown className="w-3.5 h-3.5 absolute right-3 top-3 text-gray-400 pointer-events-none" />
             </div>
-
-            {/* Google Spreadsheet Live Link */}
-            <a
-              href="https://docs.google.com/spreadsheets/d/1acR_tmcfavUpRJt1j2IvI9VUReQn5mkdT-sAoCbr9rM/edit?usp=sharing"
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-black text-xs font-extrabold transition-all active:scale-95 shadow-glow whitespace-nowrap shrink-0"
-              title="Buka Google Spreadsheet Live (Cloud Sync)"
-            >
-              <FileSpreadsheet className="w-4 h-4 shrink-0" />
-              <span>Google Spreadsheet Live</span>
-              <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-80" />
-            </a>
           </div>
         </div>
 

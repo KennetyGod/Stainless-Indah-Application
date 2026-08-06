@@ -3,7 +3,6 @@ import { useProject } from '../context/ProjectContext';
 import { 
   Database, 
   RefreshCw, 
-  FileSpreadsheet, 
   CheckCircle2, 
   AlertTriangle, 
   Clock, 
@@ -15,10 +14,8 @@ import {
   X,
   AlertCircle,
   KeyRound,
-  ArrowRight,
-  ExternalLink
+  ArrowRight
 } from 'lucide-react';
-import * as XLSX from 'xlsx';
 
 export const DatabaseManager: React.FC = () => {
   const { projects, history, stats, resetToDefaultData, showToast } = useProject();
@@ -67,23 +64,6 @@ export const DatabaseManager: React.FC = () => {
     showToast('File backup database JSON berhasil didownload!', 'success');
   };
 
-  // Export Excel Full Database
-  const handleExportFullExcel = () => {
-    try {
-      const projSheet = XLSX.utils.json_to_sheet(projects);
-      const histSheet = XLSX.utils.json_to_sheet(history);
-
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, projSheet, 'Proyek');
-      XLSX.utils.book_append_sheet(wb, histSheet, 'Riwayat Update');
-
-      XLSX.writeFile(wb, `STAINLESS_INDAH_FULL_DATABASE_${new Date().toISOString().substring(0, 10)}.xlsx`);
-      showToast('Database Excel berhasil didownload!', 'success');
-    } catch (e) {
-      showToast('Gagal export database', 'error');
-    }
-  };
-
   return (
     <div className="max-w-5xl mx-auto p-4 sm:p-6 space-y-6 pb-24 animate-fade-in">
       {/* Header Banner */}
@@ -95,32 +75,29 @@ export const DatabaseManager: React.FC = () => {
           <div>
             <h2 className="font-heading text-xl font-extrabold text-white">Database Manager & Analytics</h2>
             <p className="text-xs text-gray-400 mt-0.5">
-              Pemantauan performa analitik & manajemen pencadangan data Firestore CV Stainless Indah.
+              Pemantauan performa analitik & manajemen pencadangan data JSON CV Stainless Indah.
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full sm:w-auto">
           <button
+            onClick={handleDownloadBackup}
+            className="flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-black font-extrabold text-xs shadow-glow transition-all active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
+            title="Download Backup Database (.json)"
+          >
+            <Download className="w-4 h-4 shrink-0" />
+            <span>Backup JSON</span>
+          </button>
+
+          <button
             onClick={handleOpenResetModal}
-            className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-xs text-red-400 font-bold transition-all active:scale-95 whitespace-nowrap shrink-0"
+            className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-xs text-red-400 font-bold transition-all active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
             title="Reset Seluruh Data Proyek (Verifikasi 2 Langkah)"
           >
             <RefreshCw className="w-3.5 h-3.5 text-red-400 shrink-0" />
             <span>Reset Data</span>
           </button>
-
-          <a
-            href="https://docs.google.com/spreadsheets/d/1acR_tmcfavUpRJt1j2IvI9VUReQn5mkdT-sAoCbr9rM/edit?usp=sharing"
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-black font-extrabold text-xs shadow-glow transition-all active:scale-95 whitespace-nowrap shrink-0"
-            title="Buka Google Spreadsheet Live (Auto Sync)"
-          >
-            <FileSpreadsheet className="w-4 h-4 shrink-0" />
-            <span>Google Spreadsheet Live</span>
-            <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-80" />
-          </a>
         </div>
       </div>
 
