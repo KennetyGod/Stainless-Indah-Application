@@ -100,13 +100,13 @@ export const DatabaseManager: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 w-full sm:w-auto">
           <button
             onClick={handleOpenResetModal}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-xs text-red-400 font-semibold transition-all active:scale-95"
+            className="flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-xs text-red-400 font-bold transition-all active:scale-95 whitespace-nowrap shrink-0"
             title="Reset Seluruh Data Proyek (Verifikasi 2 Langkah)"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-red-400" />
+            <RefreshCw className="w-3.5 h-3.5 text-red-400 shrink-0" />
             <span>Reset Data</span>
           </button>
 
@@ -114,22 +114,13 @@ export const DatabaseManager: React.FC = () => {
             href="https://docs.google.com/spreadsheets/d/1acR_tmcfavUpRJt1j2IvI9VUReQn5mkdT-sAoCbr9rM/edit?usp=sharing"
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-black font-bold text-xs shadow-glow transition-all active:scale-95"
-            title="Buka Google Spreadsheet Live"
+            className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-black font-extrabold text-xs shadow-glow transition-all active:scale-95 whitespace-nowrap shrink-0"
+            title="Buka Google Spreadsheet Live (Auto Sync)"
           >
-            <FileSpreadsheet className="w-4 h-4" />
+            <FileSpreadsheet className="w-4 h-4 shrink-0" />
             <span>Google Spreadsheet Live</span>
-            <ExternalLink className="w-3.5 h-3.5" />
+            <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-80" />
           </a>
-
-          <button
-            onClick={handleExportFullExcel}
-            className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-dark-card hover:bg-dark-hover border border-dark-border text-emerald-400 font-semibold text-xs transition-all active:scale-95"
-            title="Download Backup Spreadsheet (.xlsx)"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>Download .xlsx</span>
-          </button>
         </div>
       </div>
 
