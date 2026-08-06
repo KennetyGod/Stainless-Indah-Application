@@ -114,7 +114,7 @@ export const DatabaseManager: React.FC = () => {
             className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-black font-bold text-xs shadow-glow transition-all active:scale-95"
           >
             <FileSpreadsheet className="w-4 h-4" />
-            <span>Export Excel</span>
+            <span>Export Spreadsheet</span>
           </button>
         </div>
       </div>

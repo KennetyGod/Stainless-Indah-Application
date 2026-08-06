@@ -345,21 +345,14 @@ export const OwnerDashboard: React.FC = () => {
               <ArrowUpDown className="w-3.5 h-3.5 absolute right-3 top-3 text-gray-400 pointer-events-none" />
             </div>
 
-            {/* Export Buttons */}
+            {/* Export Spreadsheet Button */}
             <button
               onClick={handleExportExcel}
-              className="p-2.5 rounded-xl bg-dark-card hover:bg-dark-hover border border-dark-border text-emerald-400 hover:border-emerald-500/40 transition-colors"
-              title="Export ke Excel (.xlsx)"
+              className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 text-xs font-bold transition-all active:scale-95 shadow-sm shrink-0"
+              title="Export ke Format Spreadsheet (.xlsx)"
             >
               <FileSpreadsheet className="w-4 h-4" />
-            </button>
-
-            <button
-              onClick={handleExportPDF}
-              className="p-2.5 rounded-xl bg-dark-card hover:bg-dark-hover border border-dark-border text-blue-400 hover:border-blue-500/40 transition-colors"
-              title="Cetak Ringkasan PDF"
-            >
-              <FileText className="w-4 h-4" />
+              <span>Export Spreadsheet</span>
             </button>
           </div>
         </div>
